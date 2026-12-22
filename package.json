@@ -1,0 +1,12 @@
+{
+  "name": "resumecraft-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ResumeCraft AI - Smart Resume Builder (React + Express + MySQL)",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "start:backend": "npm --prefix backend start",
+    "build:frontend": "npm --prefix frontend run build"
+  }
+}
