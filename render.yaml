@@ -15,8 +15,9 @@ services:
         sync: false
       - key: DB_HOST
         sync: false
+      # TiDB Cloud MySQL-compatible endpoint typically uses 4000; confirm in your dashboard.
       - key: DB_PORT
-        value: "3306"
+        sync: false
       - key: DB_NAME
         sync: false
       - key: DB_USER
@@ -27,6 +28,8 @@ services:
         value: "true"
       - key: DB_SSL_REJECT_UNAUTHORIZED
         value: "true"
+      - key: DB_SSL_CA_PATH
+        value: certs/tidb-ca.pem
       - key: JWT_SECRET
         sync: false
       - key: JWT_EXPIRES_IN

@@ -168,6 +168,7 @@ Configuration is prepared; **no deployment or external accounts are created auto
 - Render provides `PORT`; the app uses `process.env.PORT`.
 - Set secrets and environment-specific values manually in the Render Dashboard (never commit them): `CLIENT_URL` (your Vercel origin), `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` (>= 32 random characters), optional `OPENAI_API_KEY` / `GEMINI_API_KEY`.
 - Set `DB_SSL=true` if your managed MySQL provider requires TLS (default `DB_SSL_REJECT_UNAUTHORIZED=true`).
+- For TiDB Cloud, keep `DB_SSL=true`, `DB_SSL_REJECT_UNAUTHORIZED=true`, and `DB_SSL_CA_PATH=certs/tidb-ca.pem` (the ISRG Root X1 CA committed at `backend/certs/tidb-ca.pem`; relative paths resolve from `backend/`). TiDB Cloud typically uses port `4000` (`DB_PORT=4000`).
 - Production startup fails fast if `JWT_SECRET`, `CLIENT_URL`, `DB_PASSWORD`, or a non-local `DB_HOST` is missing.
 - Server-side vector PDF export requires a Chrome/Edge binary (`PDF_BROWSER_PATH`); otherwise the client-side fallback is used and PDF text/hyperlink checks are honestly marked unavailable.
 

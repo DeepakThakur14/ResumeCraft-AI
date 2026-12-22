@@ -24,6 +24,7 @@ export const env = {
     database: process.env.DB_NAME || 'resumecraft_ai',
     ssl: process.env.DB_SSL === 'true',
     sslRejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false',
+    sslCaPath: process.env.DB_SSL_CA_PATH || '',
     allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true',
   },
   jwt: {

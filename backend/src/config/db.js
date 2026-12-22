@@ -11,8 +11,37 @@ const isLocalDbHost = ['127.0.0.1', 'localhost', '::1'].includes(
   String(env.db.host || '').toLowerCase()
 );
 const allowPublicKeyRetrieval = env.db.allowPublicKeyRetrieval || isLocalDbHost;
+
+function resolveDbSslCa(caPath) {
+  if (!caPath) return undefined;
+
+  // Relative paths are resolved from backend/ (Render rootDir), with a fallback
+  // to the repository root so local runs work regardless of CWD.
+  const candidates = path.isAbsolute(caPath)
+    ? [caPath]
+    : [path.resolve(__dirname, '../..', caPath), path.resolve(__dirname, '../../..', caPath)];
+  const found = candidates.find((candidate) => {
+    try {
+      return fs.statSync(candidate).isFile();
+    } catch {
+      return false;
+    }
+  });
+
+  if (!found) {
+    throw new Error(`DB_SSL_CA_PATH certificate file not found: ${caPath}`);
+  }
+  return fs.readFileSync(found);
+}
+
+const sslCa = resolveDbSslCa(env.db.sslCaPath);
 const sslOptions = env.db.ssl
-  ? { ssl: { rejectUnauthorized: env.db.sslRejectUnauthorized } }
+  ? {
+      ssl: {
+        rejectUnauthorized: env.db.sslRejectUnauthorized,
+        ...(sslCa ? { ca: sslCa } : {}),
+      },
+    }
   : {};
 
 const baseConnectionConfig = {
