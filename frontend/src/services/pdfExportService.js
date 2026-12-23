@@ -251,8 +251,11 @@ export async function exportResumeToPdf(resume, existingRootEl = null) {
             // Neutralize Tailwind Preflight's img/svg baseline shift inside html2canvas fallback
             const style = clonedDoc.createElement('style');
             style.textContent = `
-              img { display: inline-block !important; }
-              .resume-contact-icon svg { position: relative !important; top: 3px !important; }
+              img { display: inline-block !important; vertical-align: middle !important; }
+              .resume-contact-row, .resume-contact-item, .resume-project-links, .resume-project-links a { display: inline-flex !important; align-items: center !important; line-height: 1 !important; }
+              .resume-contact-icon, .resume-project-link-icon { display: inline-flex !important; align-items: center !important; justify-content: center !important; line-height: 0 !important; flex: 0 0 auto !important; }
+              .resume-contact-icon svg, .resume-project-link-icon svg { display: block !important; vertical-align: middle !important; top: 0 !important; position: static !important; }
+              .resume-contact-text { display: inline-block !important; line-height: 1.25 !important; margin: 0 !important; padding: 0 !important; }
             `;
             clonedDoc.head.appendChild(style);
           },

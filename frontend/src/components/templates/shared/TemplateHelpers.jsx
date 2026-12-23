@@ -36,6 +36,7 @@ export function LeetCodeIcon({ size = 13, width, height, className = 'shrink-0 b
         width: `${px}px`,
         height: `${px}px`,
         flexShrink: 0,
+        verticalAlign: 'middle',
         ...style,
       }}
     >
@@ -287,7 +288,7 @@ export function ContactLinksRow({
         rowGap: vertical ? '6px' : '6px',
         color: inverse ? '#f8fafc' : color,
         fontSize: '0.88em',
-        lineHeight: '16px',
+        lineHeight: 1,
       }}
     >
       {items.map((item, idx) => {
@@ -304,14 +305,15 @@ export function ContactLinksRow({
             className="resume-contact-icon"
             aria-hidden="true"
             style={{
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              alignSelf: vertical ? 'flex-start' : 'center',
+              alignSelf: 'center',
               width: '13px',
               minWidth: '13px',
-              height: '16px',
-              flexShrink: 0,
+              height: '13px',
+              flex: '0 0 13px',
+              lineHeight: 0,
             }}
           >
             <Icon
@@ -324,6 +326,7 @@ export function ContactLinksRow({
                 width: '13px',
                 height: '13px',
                 flexShrink: 0,
+                verticalAlign: 'middle',
                 ...(iconColor ? { color: iconColor } : {}),
               }}
             />
@@ -335,8 +338,8 @@ export function ContactLinksRow({
             data-contact-text="true"
             className="resume-contact-text"
             style={{
-              display: 'block',
-              lineHeight: '16px',
+              display: 'inline-block',
+              lineHeight: 1.25,
               margin: 0,
               padding: 0,
               whiteSpace: vertical ? 'normal' : 'nowrap',
@@ -348,15 +351,16 @@ export function ContactLinksRow({
         );
 
         const itemBoxStyle = {
-          display: 'flex',
+          display: 'inline-flex',
           alignItems: 'center',
           gap: '6px',
-          lineHeight: '16px',
+          lineHeight: 1,
           whiteSpace: vertical ? 'normal' : 'nowrap',
           maxWidth: '100%',
           minWidth: 0,
           color: 'inherit',
           textDecoration: 'none',
+          verticalAlign: 'middle',
         };
 
         const contentNode = item.href ? (
@@ -389,9 +393,9 @@ export function ContactLinksRow({
             <span
               key={item.key}
               style={{
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
-                lineHeight: '16px',
+                lineHeight: 1,
                 whiteSpace: 'nowrap',
               }}
             >
@@ -402,8 +406,8 @@ export function ContactLinksRow({
                     opacity: 0.45,
                     marginLeft: '9px',
                     marginRight: '9px',
-                    lineHeight: '16px',
-                    display: 'block',
+                    lineHeight: 1,
+                    display: 'inline-block',
                   }}
                 >
                   {effectiveSeparator}
@@ -418,10 +422,11 @@ export function ContactLinksRow({
           <span
             key={item.key}
             style={{
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
               maxWidth: '100%',
               minWidth: 0,
+              lineHeight: 1,
             }}
           >
             {contentNode}
@@ -452,17 +457,30 @@ export function BulletList({ text, color, bulletColor, compact = false }) {
 export function ProjectExternalLinks({ project, accentColor, plainLinks = false }) {
   if (!project.githubLink && !project.liveDemoLink) return null;
   return (
-    <span className="inline-flex items-center gap-2.5 text-[0.86em] font-medium">
+    <span
+      className="inline-flex items-center gap-2.5 text-[0.86em] font-medium resume-project-links"
+      style={{ lineHeight: 1 }}
+    >
       {project.githubLink && (
         <a
           href={formatExternalUrl(project.githubLink)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 hover:underline"
-          style={{ color: accentColor }}
+          style={{ color: accentColor, lineHeight: 1, display: 'inline-flex', alignItems: 'center' }}
         >
-          {!plainLinks && <Github className="w-[0.95em] h-[0.95em] shrink-0" />}
-          <span>{plainLinks ? `[GitHub: ${displayUrlLabel(project.githubLink)}]` : 'GitHub'}</span>
+          {!plainLinks && (
+            <span
+              className="resume-project-link-icon"
+              aria-hidden="true"
+              style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '0.95em', height: '0.95em', flex: '0 0 0.95em', lineHeight: 0 }}
+            >
+              <Github style={{ display: 'block', width: '0.95em', height: '0.95em', flexShrink: 0 }} />
+            </span>
+          )}
+          <span style={{ display: 'inline-block', lineHeight: 1.2 }}>
+            {plainLinks ? `[GitHub: ${displayUrlLabel(project.githubLink)}]` : 'GitHub'}
+          </span>
         </a>
       )}
       {project.liveDemoLink && (
@@ -471,10 +489,20 @@ export function ProjectExternalLinks({ project, accentColor, plainLinks = false 
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 hover:underline"
-          style={{ color: accentColor }}
+          style={{ color: accentColor, lineHeight: 1, display: 'inline-flex', alignItems: 'center' }}
         >
-          {!plainLinks && <ExternalLink className="w-[0.95em] h-[0.95em] shrink-0" />}
-          <span>{plainLinks ? `[Live Demo: ${displayUrlLabel(project.liveDemoLink)}]` : 'Live Demo'}</span>
+          {!plainLinks && (
+            <span
+              className="resume-project-link-icon"
+              aria-hidden="true"
+              style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '0.95em', height: '0.95em', flex: '0 0 0.95em', lineHeight: 0 }}
+            >
+              <ExternalLink style={{ display: 'block', width: '0.95em', height: '0.95em', flexShrink: 0 }} />
+            </span>
+          )}
+          <span style={{ display: 'inline-block', lineHeight: 1.2 }}>
+            {plainLinks ? `[Live Demo: ${displayUrlLabel(project.liveDemoLink)}]` : 'Live Demo'}
+          </span>
         </a>
       )}
     </span>
