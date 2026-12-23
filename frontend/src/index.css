@@ -48,7 +48,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  line-height: 1;
+  line-height: 1.25;
 }
 
 .resume-contact-row-vertical {
@@ -65,33 +65,48 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  line-height: 1;
+  line-height: 1.25;
   min-width: 0;
   vertical-align: middle;
 }
 
+/*
+ * Optical icon/text alignment contract (all templates):
+ * - Icon boxes are sized in `em` so they scale with the user's Design font size.
+ * - Both icon box and text run are centered in the same flex baseline (inline-flex).
+ * - Lucide's 24x24 glyphs and Inter's font metrics leave ~0.75px of asymmetric
+ *   vertical whitespace (measured on rendered screen + print output), so a small
+ *   relative top shift of 0.06em aligns the visible ink centers without touching
+ *   layout or introducing negative margins.
+ */
 .resume-contact-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 13px;
-  min-width: 13px;
-  height: 13px;
-  flex: 0 0 13px;
+  width: 1.05em;
+  min-width: 1.05em;
+  height: 1.05em;
+  flex: 0 0 1.05em;
   line-height: 0;
   align-self: center;
 }
 
-.resume-contact-icon svg {
+.resume-contact-icon svg,
+.resume-project-link-icon svg {
   display: block;
-  width: 13px;
-  height: 13px;
+  width: 100%;
+  height: 100%;
   flex-shrink: 0;
   vertical-align: middle;
+  overflow: visible;
+  position: relative;
+  top: 0.06em;
 }
 
-.resume-contact-text {
-  display: inline-block;
+.resume-contact-text,
+.resume-project-link-text {
+  display: inline-flex;
+  align-items: center;
   line-height: 1.25;
   margin: 0;
   padding: 0;
@@ -101,20 +116,18 @@
 .resume-project-links a {
   display: inline-flex;
   align-items: center;
-  line-height: 1;
+  line-height: 1.25;
   vertical-align: middle;
-}
-
-.resume-project-link-icon,
-.resume-project-link-icon svg {
-  display: block;
-  flex-shrink: 0;
 }
 
 .resume-project-link-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 1.05em;
+  min-width: 1.05em;
+  height: 1.05em;
+  flex: 0 0 1.05em;
   line-height: 0;
 }
 
@@ -128,6 +141,21 @@
   page-break-after: avoid;
 }
 
+/*
+ * Dedicated print-only resume host mounted as a direct child of <body>.
+ * On screen it is measured offscreen (so A4 pagination is exact); in print it
+ * replaces the entire editor app, avoiding hidden responsive panels, zoom
+ * transforms, fixed h-screen heights, and scrollable overflow containers.
+ */
+.resume-print-portal {
+  position: fixed;
+  left: -99999px;
+  top: 0;
+  width: 794px;
+  pointer-events: none;
+  z-index: -1;
+}
+
 @media print {
   @page {
     size: A4 portrait;
@@ -136,21 +164,42 @@
 
   html,
   body {
+    width: 210mm !important;
+    height: auto !important;
     margin: 0 !important;
     padding: 0 !important;
     background: #ffffff !important;
+    overflow: visible !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
+  /* Hide the whole editor dashboard (toolbar, forms, zoom controls, modals). */
+  #root,
   .no-print {
     display: none !important;
   }
 
+  .resume-print-portal {
+    display: block !important;
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    width: 210mm !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    pointer-events: auto !important;
+    z-index: auto !important;
+  }
+
+  .resume-sheets,
   #resume-print-root {
     display: block !important;
     position: static !important;
     transform: none !important;
+    gap: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
     background: #ffffff !important;

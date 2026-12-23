@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createApp } from '../src/app.js';
 import { renderHtmlToA4PdfBuffer } from '../src/services/pdfService.js';
 
@@ -80,4 +81,17 @@ test('Server PDF engine renders valid multi-page A4 PDF with clickable link', as
   assert.ok(Buffer.isBuffer(buf));
   assert.ok(buf.subarray(0, 5).toString('utf8') === '%PDF-');
   assert.ok(buf.length > 5000);
+});
+
+test('Server PDF engine bundles serverless Chromium fallback for hosts without system Chrome', async () => {
+  const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.dependencies['@sparticuz/chromium']);
+
+  const service = fs.readFileSync(new URL('../src/services/pdfService.js', import.meta.url), 'utf8');
+  assert.match(service, /@sparticuz\/chromium/);
+  assert.match(service, /chromium\.executablePath\(\)/);
+  assert.match(service, /puppeteer\.defaultArgs\(\{ args: chromium\.args, headless \}\)/);
+
+  const chromium = (await import('@sparticuz/chromium')).default;
+  assert.ok(Array.isArray(chromium.args) && chromium.args.length > 10);
 });

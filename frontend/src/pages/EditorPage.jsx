@@ -14,6 +14,7 @@ import { SECTION_CONFIGS } from '../components/editor/forms/sectionConfigs';
 import DesignPanel from '../components/editor/DesignPanel';
 import AIAssistantPanel from '../components/editor/AIAssistantPanel';
 import LivePreviewPane from '../components/preview/LivePreviewPane';
+import PrintResumePortal from '../components/preview/PrintResumePortal';
 import TemplateGalleryModal from '../components/dashboard/TemplateGalleryModal';
 import QualityReportModal from '../components/editor/QualityReportModal';
 import { useAuth } from '../context/AuthContext';
@@ -838,6 +839,9 @@ export default function EditorPage() {
         title="Switch Resume Template"
         subtitle="Your entered personal details, experience, projects, and skills remain intact."
       />
+
+      {/* Print-only resume DOM (rendered directly under body; hidden on screen) */}
+      <PrintResumePortal resume={resume} />
 
       {/* Pre-Download Resume Quality Gate Modal */}
       <QualityReportModal

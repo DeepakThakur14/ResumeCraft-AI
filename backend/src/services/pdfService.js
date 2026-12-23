@@ -3,7 +3,7 @@ import puppeteer from 'puppeteer-core';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { env } from '../config/env.js';
 
-function resolveBrowserExecutable() {
+function resolveLocalBrowserExecutable() {
   const candidates = [
     env.pdfBrowserPath,
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
@@ -23,6 +23,42 @@ function resolveBrowserExecutable() {
       return false;
     }
   });
+}
+
+/**
+ * Production hosts such as Render do not ship a system Chrome/Chromium binary.
+ * Fall back to the bundled @sparticuz/chromium (self-contained Linux headless
+ * shell + fonts) so the server always produces a vector PDF with selectable
+ * text and clickable link annotations instead of forcing the client into a
+ * raster-only html2canvas fallback.
+ */
+async function resolveBrowserLaunchOptions() {
+  const localExecutablePath = resolveLocalBrowserExecutable();
+  if (localExecutablePath) {
+    return {
+      executablePath: localExecutablePath,
+      headless: true,
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+    };
+  }
+
+  if (process.platform === 'linux') {
+    try {
+      const { default: chromium } = await import('@sparticuz/chromium');
+      const headless = 'shell';
+      return {
+        executablePath: await chromium.executablePath(),
+        headless,
+        args: puppeteer.defaultArgs({ args: chromium.args, headless }),
+      };
+    } catch {
+      // Fall through to explicit 503 below.
+    }
+  }
+
+  const err = new Error('No headless browser available for server PDF export');
+  err.statusCode = 503;
+  throw err;
 }
 
 function sanitizeHtml(html) {
@@ -419,20 +455,11 @@ export async function renderHtmlToA4PdfBuffer(html) {
 }
 
 export async function renderAndVerifyA4Pdf(html, expectations = null, runVerification = true) {
-  const executablePath = resolveBrowserExecutable();
-  if (!executablePath) {
-    const err = new Error('No headless browser available for server PDF export');
-    err.statusCode = 503;
-    throw err;
-  }
+  const launchOptions = await resolveBrowserLaunchOptions();
 
   let browser;
   try {
-    browser = await puppeteer.launch({
-      executablePath,
-      headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
-    });
+    browser = await puppeteer.launch(launchOptions);
     const sanitizedHtml = sanitizeHtml(html);
     const page = await browser.newPage();
     await page.setRequestInterception(true);

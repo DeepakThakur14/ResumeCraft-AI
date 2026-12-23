@@ -252,10 +252,10 @@ export async function exportResumeToPdf(resume, existingRootEl = null) {
             const style = clonedDoc.createElement('style');
             style.textContent = `
               img { display: inline-block !important; vertical-align: middle !important; }
-              .resume-contact-row, .resume-contact-item, .resume-project-links, .resume-project-links a { display: inline-flex !important; align-items: center !important; line-height: 1 !important; }
-              .resume-contact-icon, .resume-project-link-icon { display: inline-flex !important; align-items: center !important; justify-content: center !important; line-height: 0 !important; flex: 0 0 auto !important; }
-              .resume-contact-icon svg, .resume-project-link-icon svg { display: block !important; vertical-align: middle !important; top: 0 !important; position: static !important; }
-              .resume-contact-text { display: inline-block !important; line-height: 1.25 !important; margin: 0 !important; padding: 0 !important; }
+              .resume-contact-row, .resume-contact-item, .resume-project-links, .resume-project-links a,
+              .resume-contact-text, .resume-project-link-text { display: inline-flex !important; align-items: center !important; line-height: 1.25 !important; }
+              .resume-contact-icon, .resume-project-link-icon { display: inline-flex !important; align-items: center !important; justify-content: center !important; line-height: 0 !important; flex: 0 0 1.05em !important; }
+              .resume-contact-icon svg, .resume-project-link-icon svg { display: block !important; width: 100% !important; height: 100% !important; flex-shrink: 0 !important; vertical-align: middle !important; position: relative !important; top: 0.06em !important; }
             `;
             clonedDoc.head.appendChild(style);
           },
@@ -367,7 +367,25 @@ export async function exportResumeToPdf(resume, existingRootEl = null) {
   }
 }
 
-export function printResume() {
+export async function printResume() {
+  // Wait for web fonts and a committed React paint (A4 pagination) before
+  // opening the browser print dialog, so the first page is never blank.
+  if (document.fonts?.ready) {
+    await Promise.race([
+      document.fonts.ready,
+      new Promise((resolve) => setTimeout(resolve, 2000)),
+    ]);
+  }
+
+  for (let i = 0; i < 12; i += 1) {
+    const sheets = document.querySelectorAll('.resume-print-portal .a4-sheet');
+    if (sheets.length > 0 && Array.from(sheets).every((s) => s.getBoundingClientRect().height > 0)) {
+      break;
+    }
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   window.print();
 }
 

@@ -305,7 +305,7 @@ export default function A4PageRenderer({
       </div>
 
       {/* Rendered A4 Sheets */}
-      <div id={id} className="flex flex-col items-center gap-6">
+      <div id={id} className="resume-sheets flex flex-col items-center gap-6">
         {pageIndices.map((pageIdx) => {
           const isFirst = pageIdx === 0;
           const isHiddenOnScreen = activePage !== null && pageIdx !== activePage - 1;
